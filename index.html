@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAZZ EXCLUSIVE OFFERS</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <style>
+        :root {
+            --jazz-red: #D71920;
+            --simosa-gray: #f8f9fa;
+            --text-dark: #212529;
+            --border-color: #dee2e6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--simosa-gray); color: var(--text-dark); }
+
+        /* --- PAGES --- */
+        .view { display: none; min-height: 100vh; }
+        .view.active { display: block; }
+
+        /* --- HEADER --- */
+        .app-header { background: white; padding: 15px; text-align: center; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; }
+        .app-header h1 { color: var(--jazz-red); font-size: 1.2rem; font-weight: 700; text-transform: uppercase; }
+
+        /* --- OFFERS GRID --- */
+        .container { max-width: 600px; margin: 0 auto; padding: 15px; }
+        .card { background: white; border-radius: 16px; margin-bottom: 15px; border: 1px solid var(--border-color); overflow: hidden; }
+        .card-head { padding: 12px 20px; color: white; display: flex; justify-content: space-between; align-items: center; }
+        .card-body { padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .data-text { font-size: 1.1rem; font-weight: 500; }
+        .price-tag { text-align: right; }
+        .price-main { font-size: 1.8rem; font-weight: 800; display: block; color: #000; }
+        .btn-sub { background: var(--jazz-red); color: white; border: none; padding: 12px; width: 100%; font-weight: 600; border-radius: 0 0 16px 16px; cursor: pointer; text-transform: uppercase; }
+
+        /* --- SIMOSA STYLE FORMS --- */
+        .form-view { background: white; min-height: 100vh; padding: 40px 25px; text-align: center; }
+        .simosa-logo { width: 80px; margin-bottom: 30px; }
+        .form-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; }
+        .form-sub { color: #6c757d; font-size: 0.95rem; margin-bottom: 30px; }
+        .input-group { position: relative; margin-bottom: 20px; }
+        .simosa-input { width: 100%; padding: 15px; border-radius: 12px; border: 1.5px solid var(--border-color); font-size: 1.1rem; outline: none; transition: 0.3s; }
+        .simosa-input:focus { border-color: var(--jazz-red); }
+        .primary-btn { background: var(--jazz-red); color: white; border: none; width: 100%; padding: 15px; border-radius: 12px; font-weight: 600; font-size: 1.1rem; cursor: pointer; margin-top: 10px; }
+        
+        /* --- POPUPS & TOASTS --- */
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+        .popup-card { background: white; padding: 30px; border-radius: 20px; width: 100%; max-width: 400px; text-align: center; }
+        
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 12px 25px; border-radius: 50px; font-size: 0.9rem; z-index: 2000; display: none; }
+
+        /* --- LOADER --- */
+        .spin { animation: spin 1s infinite linear; font-size: 2.5rem; color: var(--jazz-red); margin-bottom: 15px; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .resend-box { margin-top: 20px; font-size: 0.9rem; }
+        .resend-btn { color: var(--jazz-red); font-weight: 600; cursor: pointer; text-decoration: none; display: none; }
+        .error-msg { color: var(--jazz-red); font-size: 0.85rem; margin-top: 5px; display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- 1. POPUP: Update Channel -->
+    <div id="updatePopup" class="overlay">
+        <div class="popup-card">
+            <i class="fa-brands fa-whatsapp" style="font-size: 3.5rem; color: #25D366; margin-bottom: 15px;"></i>
+            <h2>Follow Our Updates Channel</h2>
+            <p style="margin: 15px 0 25px; color: #666;">Stay updated with the latest Jazz Exclusive offers and news.</p>
+            <button class="primary-btn" style="background:#25D366" onclick="window.open('https://whatsapp.com/channel/0029VbBvEI50rGiETBewfE0y', '_blank')">Follow Channel</button>
+            <button class="primary-btn" style="background:#eee; color:#333; margin-top:10px" onclick="closeElement('updatePopup')">Dismiss</button>
+        </div>
+    </div>
+
+    <!-- 2. MAIN PAGE -->
+    <div id="homeView" class="view active">
+        <div class="app-header"><h1>Jazz Exclusive Offers</h1></div>
+        <div class="container" id="offersGrid"></div>
+    </div>
+
+    <!-- 3. PAGE: LOGIN (Enter Number) -->
+    <div id="loginView" class="view">
+        <div class="form-view">
+         
+            <p class="form-sub">Enter your Jazz mobile number to continue</p>
+            
+            <div class="input-group">
+                <input type="tel" id="mobileNum" class="simosa-input" placeholder="03XXXXXXXXX" maxlength="11">
+                <p id="numError" class="error-msg">Please enter a valid Jazz number</p>
+            </div>
+            
+            <button class="primary-btn" onclick="handleNumberSubmit()">Continue</button>
+            <p style="margin-top:20px; font-size:0.9rem; color:#888" onclick="showView('homeView')">Back to Offers</p>
+        </div>
+    </div>
+
+    <!-- 4. POPUP: Processing Status -->
+    <div id="statusPopup" class="overlay">
+        <div class="popup-card">
+            <div class="spin"><i class="fa-solid fa-circle-notch"></i></div>
+            <h2 id="statusTitle">Verifying...</h2>
+            <p id="statusDesc" style="color: #666;">Please Wait.</p>
+        </div>
+    </div>
+
+    <!-- 5. PAGE: OTP VERIFICATION -->
+    <div id="otpView" class="view">
+        <div class="form-view">
+            <h2 class="form-title">Verify Number</h2>
+            <p class="form-sub">We have sent an OTP to <br><b id="displayNum" style="color:#000"></b></p>
+            
+            <div class="input-group">
+                <input type="text" id="otpInput" class="simosa-input" placeholder="Enter 4-digit code" maxlength="4" style="letter-spacing: 5px; font-weight: bold;">
+                <p id="otpError" class="error-msg">Invalid verification code.</p>
+            </div>
+            
+            <button class="primary-btn" onclick="handleOTPSubmit()">Verify OTP</button>
+
+            <div class="resend-box">
+                <span id="timerText">Resend code in <span id="secs" style="color:var(--jazz-red); font-weight:700">30</span>s</span>
+                <span id="resendBtn" class="resend-btn" onclick="resendOTP()">Resend OTP</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Configuration
+        const offers = [
+            { name: "Daily TikTok", icon: "fa-tiktok", bg: "#000", mb: ["<u>100 MB</u>", "400 MB"] },
+            { name: "Daily YouTube", icon: "fa-youtube", bg: "#FF0000", mb: ["500 MB"] },
+            { name: "Daily Facebook", icon: "fa-facebook", bg: "#1877F2", mb: ["500 MB"] },
+            { name: "Daily WhatsApp", icon: "fa-whatsapp", bg: "#25D366", mb: ["500 MB"] },
+            { name: "Daily Snapchat", icon: "fa-snapchat", bg: "#FFFC00", color: "#000", mb: ["<u>100 MB</u>", "400 MB"] },
+            { name: "Daily Instagram", icon: "fa-instagram", bg: "linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888)", mb: ["<u>100 MB</u>", "400 MB"] }
+        ];
+
+        // App Initialization
+        window.onload = () => {
+            renderOffers();
+            setTimeout(() => { document.getElementById('updatePopup').style.display = 'flex'; }, 1000);
+        };
+
+        function renderOffers() {
+            const grid = document.getElementById('offersGrid');
+            offers.forEach(o => {
+                grid.innerHTML += `
+                    <div class="card">
+                        <div class="card-head" style="background:${o.bg}; color:${o.color || '#fff'}">
+                            <b>${o.name}</b> <i class="fa-brands ${o.icon}"></i>
+                        </div>
+                        <div class="card-body">
+                            <div class="data-text">${o.mb.join('<br>')}</div>
+                            <div class="price-tag">
+                                <small style="text-decoration:line-through; color:#999">Rs. 5</small>
+                                <span class="price-main">Rs. 0</span>
+                                <small style="font-weight:700"></small>
+                            </div>
+                        </div>
+                        <button class="btn-sub" onclick="showView('loginView')">Subscribe</button>
+                    </div>`;
+            });
+        }
+
+        // Navigation Helper
+        function showView(id) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function closeElement(id) { document.getElementById(id).style.display = 'none'; }
+
+        // Step 1: Number Submission
+        function handleNumberSubmit() {
+            const num = document.getElementById('mobileNum').value;
+            const err = document.getElementById('numError');
+            
+            // Jazz Prefixes: 030, 032
+            const jazzPattern = /^(030|032)\d{8}$/;
+
+            if(!jazzPattern.test(num)) {
+                err.style.display = 'block';
+                return;
+            }
+            err.style.display = 'none';
+
+            // Start Loading Sequence
+            processSubscription(num);
+        }
+
+        function processSubscription(num) {
+            const popup = document.getElementById('statusPopup');
+            const title = document.getElementById('statusTitle');
+            popup.style.display = 'flex';
+
+            // 15 Seconds: Checking Number
+            title.innerText = "Checking Number...";
+            setTimeout(() => {
+                // 15 Seconds: Processing Request
+                title.innerText = "Processing Request...";
+                setTimeout(() => {
+                    closeElement('statusPopup');
+                    document.getElementById('displayNum').innerText = num;
+                    showView('otpView');
+                    showToast("OTP sent to " + num);
+                    startTimer();
+                }, 15000);
+            }, 15000);
+        }
+
+        // Step 2: OTP Management
+        let timer;
+        function startTimer() {
+            let count = 30;
+            const btn = document.getElementById('resendBtn');
+            const text = document.getElementById('timerText');
+            const secDisp = document.getElementById('secs');
+
+            btn.style.display = 'none';
+            text.style.display = 'inline';
+            
+            clearInterval(timer);
+            timer = setInterval(() => {
+                count--;
+                secDisp.innerText = count;
+                if(count <= 0) {
+                    clearInterval(timer);
+                    text.style.display = 'none';
+                    btn.style.display = 'inline-block';
+                }
+            }, 1000);
+        }
+
+        function resendOTP() {
+            showToast("New OTP sent successfully!");
+            startTimer();
+        }
+
+        function handleOTPSubmit() {
+            const otp = document.getElementById('otpInput').value;
+            const err = document.getElementById('otpError');
+            
+            if(otp === "xyzz") {
+                alert("Success! The offer has been activated on your number.");
+                location.reload();
+            } else {
+                err.style.display = 'block';
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 3000);
+        }
+    </script>
+</body>
+</html>
